@@ -11,30 +11,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
-
-      - name: Build archive (unsigned)
+      - name: Build unsigned archive
         run: |
           xcodebuild archive \
-            -project CarWithin.xcodeproj \
-            -scheme CarWithin \
+            -project TDSCarKit.xcodeproj \
+            -scheme TDSCarKit \
             -configuration Release \
-            -archivePath $RUNNER_TEMP/CarWithin.xcarchive \
+            -archivePath $RUNNER_TEMP/TDSCarKit.xcarchive \
             -destination 'generic/platform=iOS' \
             CODE_SIGN_IDENTITY="" \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO
 
-      - name: Export unsigned IPA
+      - name: Package unsigned IPA
         run: |
           mkdir -p $RUNNER_TEMP/Payload
-          cp -R $RUNNER_TEMP/CarWithin.xcarchive/Products/Applications/CarWithin.app $RUNNER_TEMP/Payload/
+          cp -R $RUNNER_TEMP/TDSCarKit.xcarchive/Products/Applications/TDSCarKit.app $RUNNER_TEMP/Payload/
           cd $RUNNER_TEMP
-          zip -r CarWithin-unsigned.ipa Payload
+          zip -qry -X CarWithin-350RR-unsigned.ipa Payload
 
-      - name: Upload IPA artifact
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: CarWithin-unsigned-ipa
-          path: $RUNNER_TEMP/CarWithin-unsigned.ipa
+          name: CarWithin-350RR-unsigned-ipa
+          path: $RUNNER_TEMP/CarWithin-350RR-unsigned.ipa
