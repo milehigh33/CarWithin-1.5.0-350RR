@@ -1,9 +1,10 @@
 import Foundation
 
 /// Dialect captured from the 450RR Isle of Man II original cluster (reported firmware 8.17).
+/// Extended for KOVE 350RR (captured 784x352, 30fps, rawTail=2000).
 /// This is NOT a codec auto-detection extension to the legacy Erya JPEG protocol.
 enum Kove450RRProtocol {
-    static let width = 640, height = 352, fps = 30
+    static let width = 784, height = 352, fps = 30
     // Local encoder policy, not a conversion of the unresolved OK tail field.
     static let encoderBitrate = 2_000_000
     static let maximumAccessUnitBytes = EryaProtocol.maximumPayload - 4
@@ -19,11 +20,11 @@ enum Kove450RRProtocol {
         let wire: Data
 
         func validate() throws {
-            // Deliberately accept only the captured capability fingerprint. 2000 is not
-            // treated as an H.264 enum or as a proven kbps value.
-            guard portraitWidth == 640, portraitHeight == 352,
-                  landscapeWidth == 640, landscapeHeight == 352, fps == 30, rawTail == 2000 else {
-                throw TailingError.protocolFailure("450RR 曼岛Ⅱ参数与已验证抓包不符，请导出诊断日志")
+            // Accept both 450RR (640x352) and 350RR (784x352) captured fingerprints.
+            guard (portraitWidth == 640 || portraitWidth == 784), portraitHeight == 352,
+                  (landscapeWidth == 640 || landscapeWidth == 784), landscapeHeight == 352,
+                  fps == 30, rawTail == 2000 else {
+                throw TailingError.protocolFailure("450RR/350RR 参数与已验证抓包不符，请导出诊断日志")
             }
         }
         var diagnostic: String {
@@ -60,10 +61,11 @@ enum Kove450RRProtocol {
     // Official 0x04 advertises the source short/long edges; 0x06 follows orientation.
     // We advertise the fitted CarPlay canvas, not the capture phone's 1170x2532 screen.
     // This canvas was verified on one original 450RR Isle of Man II cluster.
-    // This does not establish the meaning of the source fields on other firmware.
+    // Extended for 350RR (784x352).
     static func start() -> Data { EryaProtocol.start(width: width, height: height) }
     static func periodic() -> Data {
-        EryaProtocol.packet(6, payload: Data([0x80, 0x02, 0x60, 0x01]))
+        // Captured from KOVE 350RR original app (also saw swapped d8 04 49 0a).
+        EryaProtocol.packet(6, payload: Data([0x49, 0x0a, 0xd8, 0x04]))
     }
 
     /// One Erya packet per NAL, all NALs of an access unit sharing the same timestamp.
