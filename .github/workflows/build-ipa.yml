@@ -1,0 +1,40 @@
+name: Build Unsigned IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.app/Contents/Developer
+
+      - name: Build archive (unsigned)
+        run: |
+          xcodebuild archive \
+            -project CarWithin.xcodeproj \
+            -scheme CarWithin \
+            -configuration Release \
+            -archivePath $RUNNER_TEMP/CarWithin.xcarchive \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Export unsigned IPA
+        run: |
+          mkdir -p $RUNNER_TEMP/Payload
+          cp -R $RUNNER_TEMP/CarWithin.xcarchive/Products/Applications/CarWithin.app $RUNNER_TEMP/Payload/
+          cd $RUNNER_TEMP
+          zip -r CarWithin-unsigned.ipa Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CarWithin-unsigned-ipa
+          path: $RUNNER_TEMP/CarWithin-unsigned.ipa
