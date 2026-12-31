@@ -80,7 +80,7 @@ final class Kove450RRConnection: @unchecked Sendable {
             DispatchQueue.global(qos: .utility).async { [self] in receiveVideo(v) }
             stage = .handshake
             try v.write(Kove450RRProtocol.start(), timeout: Self.writeTimeout)
-            log("KOVE450RR start 0x04 source=352x640; awaiting captured OK fingerprint")
+            log("KOVE450RR start 0x04 source=\(Kove450RRProtocol.width)x\(Kove450RRProtocol.height); awaiting captured OK fingerprint")
             condition.lock()
             let deadline = Date().addingTimeInterval(8)
             while !closed && failure == nil && parameters == nil {
@@ -91,7 +91,7 @@ final class Kove450RRConnection: @unchecked Sendable {
             if let problem { throw problem }
             if stopped { throw TailingError.closed }
             guard ready != nil else { throw TailingError.timeout("450RR 未返回 OK 参数，请检查仪表互联页面") }
-            log("KOVE450RR selected H264 Main@3.0 640x352 fps=30 encoderTarget=2000000 (local policy); per-NAL framing; no application ACK gate")
+            log("KOVE450RR selected H264 Main@3.0 \(Kove450RRProtocol.width)x\(Kove450RRProtocol.height) fps=30 encoderTarget=2000000 (local policy); per-NAL framing; no application ACK gate")
             DispatchQueue.global(qos: .utility).async { [self] in periodicLoop(v) }
             return (Kove450RRProtocol.width, Kove450RRProtocol.height)
         } catch { fail(error, channel: stage); throw error }
@@ -208,7 +208,7 @@ final class Kove450RRConnection: @unchecked Sendable {
                 if stopped { return }
                 try socket.write(Kove450RRProtocol.periodic(), timeout: Self.writeTimeout)
                 count += 1
-                if count == 1 || count % 15 == 0 { log("KOVE450RR periodic 0x06 source=640x352 count=\(count)") }
+                if count == 1 || count % 15 == 0 { log("KOVE450RR periodic 0x06 source=\(Kove450RRProtocol.width)x\(Kove450RRProtocol.height) count=\(count)") }
             }
         } catch { fail(error, channel: .periodic) }
     }
