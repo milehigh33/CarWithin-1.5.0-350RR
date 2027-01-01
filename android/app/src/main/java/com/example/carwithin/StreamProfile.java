@@ -115,7 +115,7 @@ public record StreamProfile(int width, int height, int fps, int bitrate, int rot
         return new StreamProfile(width,height,20,width==800?320000:2000000,0,Scale.FIT,Codec.H264,80,Transport.SHOUQU_SQ_TCP);
     }
     public static StreamProfile kove450RR(){
-        return new StreamProfile(640,352,30,2000000,0,Scale.STRETCH,Codec.H264,80,Transport.KOVE_450RR_TCP);
+        return new StreamProfile(640,352,30,2000000,0,Scale.FIT,Codec.H264,80,Transport.KOVE_450RR_TCP);
     }
     public static StreamProfile kove450RREasyConn(){
         return new StreamProfile(640,352,30,4194304,0,Scale.FIT,Codec.H264,80,Transport.EASYCONN_BLE_TCP);
