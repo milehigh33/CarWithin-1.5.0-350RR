@@ -25,13 +25,15 @@ jobs:
 
       - name: Package unsigned IPA
         run: |
-          mkdir -p $RUNNER_TEMP/Payload
-          cp -R $RUNNER_TEMP/TDSCarKit.xcarchive/Products/Applications/TDSCarKit.app $RUNNER_TEMP/Payload/
-          cd $RUNNER_TEMP
+          mkdir -p "$RUNNER_TEMP/Payload"
+          cp -R "$RUNNER_TEMP/TDSCarKit.xcarchive/Products/Applications/TDSCarKit.app" "$RUNNER_TEMP/Payload/"
+          cd "$RUNNER_TEMP"
           zip -qry -X CarWithin-350RR-unsigned.ipa Payload
+          ls -lh "$RUNNER_TEMP/CarWithin-350RR-unsigned.ipa"
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
           name: CarWithin-350RR-unsigned-ipa
-          path: $RUNNER_TEMP/CarWithin-350RR-unsigned.ipa
+          path: ${{ runner.temp }}/CarWithin-350RR-unsigned.ipa
+          if-no-files-found: error
