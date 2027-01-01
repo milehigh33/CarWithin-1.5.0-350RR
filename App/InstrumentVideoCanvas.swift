@@ -226,12 +226,13 @@ final class InstrumentVideoCanvas {
         if source.extent == bounds {
             canvas = source
         } else {
-            let scale = min(bounds.width / source.extent.width, bounds.height / source.extent.height)
-            let scaled = source.transformed(by: CGAffineTransform(scaleX: scale, y: scale))
+            // X 轴填满 canvas，Y 轴保持原始高度（不补黑边，只横向拉宽）
+            let scaleX = bounds.width / source.extent.width
+            let scaled = source.transformed(by: CGAffineTransform(scaleX: scaleX, y: 1))
             let positioned = scaled.transformed(by: CGAffineTransform(
-                translationX: (bounds.width - scaled.extent.width) / 2,
+                translationX: 0,
                 y: (bounds.height - scaled.extent.height) / 2))
-            canvas = positioned.composited(over: CIImage(color: .black)).cropped(to: bounds)
+            canvas = positioned.cropped(to: bounds)
         }
         guard let bmsOverlay else { return canvas }
         return BMSVideoCompositor.composite(bmsOverlay, configuration: bmsConfiguration, over: canvas, in: bounds)
